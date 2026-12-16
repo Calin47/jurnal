@@ -24,6 +24,10 @@ const SESSIONS = [
 
 const REASONS = ['HOFD', 'LOFD', 'Liq Locala', 'Liq Majora', 'Liq Minora'];
 
+/* Tipul de MSS si setup-ul - cate o singura alegere pe trade, ambele optionale. */
+const MSS_TYPES = ['Normal', 'Agresiv'];
+const SETUPS = ['OG', '2G', '3G', 'MG'];
+
 /* Perechile tranzactionate - apar mereu in sugestiile de la Pair. */
 const DEFAULT_PAIRS = ['DE30/EUR', 'GBP/USD', 'EUR/USD', 'UK100', 'NQ', 'US30'];
 
@@ -37,7 +41,7 @@ let editingAcctId = null;
 let openAcctId = null;
 
 /* starea formularului deschis */
-let form = { side: 'Long', outcome: null, reasons: [], image: '', accountId: null, size: null };
+let form = { side: 'Long', outcome: null, reasons: [], mss: '', setup: '', image: '', accountId: null, size: null };
 
 /* filtrele din tabel */
 let filter = { q: '', outcome: '' };
@@ -68,6 +72,8 @@ function load() {
     if (!t.pair && t.symbol) { t.pair = t.symbol; delete t.symbol; }
     if (!t.entryTime && t.time) { t.entryTime = t.time; delete t.time; }
     if (!Array.isArray(t.reasons)) t.reasons = [];
+    if (!MSS_TYPES.includes(t.mss)) t.mss = '';
+    if (!SETUPS.includes(t.setup)) t.setup = '';
     // inainte banii se treceau la orice trade; acum exista doar pe conturi
     if (t.accountId === undefined) t.accountId = null;
     if (!t.accountId) t.pnl = null;
@@ -1724,7 +1730,7 @@ function renderCalDay() {
     `<td class="l"><span class="pair">${escapeHtml(x.pair || '—')}</span></td>` +
     `<td class="l"><span class="badge ${x.side === 'Short' ? 'short' : 'long'}">${x.side}</span></td>` +
     `<td class="l">${escapeHtml(x.session || '—')}</td>` +
-    `<td class="l">${(x.reasons || []).map(r => `<span class="tag">${escapeHtml(r)}</span>`).join('') || '—'}</td>` +
+    `<td class="l">${reasonTags(x)}</td>` +
     `<td class="l"><span class="badge ${x.outcome.toLowerCase()}">${x.outcome}</span></td>` +
     moneyCell(x) +
     rCell(x) +
@@ -2011,7 +2017,7 @@ function tradeRowHtml(t) {
     `<td>${priceCell(t.entryPrice, t.entryTime)}</td>` +
     `<td>${priceCell(t.exitPrice, t.exitTime)}</td>` +
     `<td>${t.lots === null || t.lots === undefined || t.lots === '' ? '—' : num(t.lots, undefined)}</td>` +
-    `<td class="l">${(t.reasons || []).map(r => `<span class="tag">${escapeHtml(r)}</span>`).join('') || '—'}</td>` +
+    `<td class="l">${reasonTags(t)}</td>` +
     `<td class="l"><span class="badge ${t.outcome.toLowerCase()}">${t.outcome}</span></td>` +
     moneyCell(t) +
     rCell(t) +
@@ -2168,7 +2174,7 @@ function renderTable() {
   const q = filter.q.trim().toLowerCase();
   const rows = trades
     .filter(t => !filter.outcome || t.outcome === filter.outcome)
-    .filter(t => !q || [t.pair, t.session, t.notes, (t.reasons || []).join(' '), t.side]
+    .filter(t => !q || [t.pair, t.session, t.notes, (t.reasons || []).join(' '), t.side, t.mss ? 'MSS ' + t.mss : '', t.setup]
       .join(' ').toLowerCase().includes(q))
     .sort((a, b) => (b.date + (b.entryTime || '')).localeCompare(a.date + (a.entryTime || '')));
 
@@ -2200,7 +2206,7 @@ function renderTable() {
     `<td>${priceCell(t.entryPrice, t.entryTime)}</td>` +
     `<td>${priceCell(t.exitPrice, t.exitTime)}</td>` +
     `<td>${t.lots === null || t.lots === undefined || t.lots === '' ? '—' : num(t.lots, undefined)}</td>` +
-    `<td class="l">${(t.reasons || []).map(r => `<span class="tag">${escapeHtml(r)}</span>`).join('') || '—'}</td>` +
+    `<td class="l">${reasonTags(t)}</td>` +
     `<td class="l"><span class="badge ${t.outcome.toLowerCase()}">${t.outcome}</span></td>` +
     moneyCell(t) +
     rCell(t) +
@@ -2305,6 +2311,26 @@ function updatePnlPreview() {
     : `Break even — <b>${money(0)}</b>.`;
 }
 
+/* Motivele de intrare, apoi MSS si setup-ul, in celula Reason din tabele. */
+function reasonTags(t) {
+  const tags = (t.reasons || []).map(r => `<span class="tag">${escapeHtml(r)}</span>`);
+  if (t.mss) tags.push(`<span class="tag">MSS ${escapeHtml(t.mss)}</span>`);
+  if (t.setup) tags.push(`<span class="tag">${escapeHtml(t.setup)}</span>`);
+  return tags.join('') || '—';
+}
+
+function setMss(v) {
+  form.mss = v || '';
+  document.querySelectorAll('#mMss button').forEach(b =>
+    b.classList.toggle('on', b.dataset.mss === form.mss));
+}
+
+function setSetup(v) {
+  form.setup = v || '';
+  document.querySelectorAll('#mSetup button').forEach(b =>
+    b.classList.toggle('on', b.dataset.setup === form.setup));
+}
+
 function setReasons(list) {
   form.reasons = list.slice();
   document.querySelectorAll('#mReasons button').forEach(b =>
@@ -2362,6 +2388,8 @@ function openModal(id, acctId) {
   setSide(t ? t.side : 'Long');
   setOutcome(t ? t.outcome : null);
   setReasons(t ? (t.reasons || []) : []);
+  setMss(t ? t.mss : '');
+  setSetup(t ? t.setup : '');
   setImage(t ? (t.image || '') : '');
   updateDuration();
   updatePnlPreview();
@@ -2418,6 +2446,8 @@ function submitForm(ev) {
     exitPrice: numOrNull('mExit'),
     exitTime: document.getElementById('mExitTime').value || '',
     reasons: form.reasons.slice(),
+    mss: form.mss,
+    setup: form.setup,
     outcome: form.outcome,
     accountId: form.accountId,
     pnl: funded ? pnl : null,
@@ -2510,6 +2540,15 @@ function bind() {
     if (!b) return;
     const r = b.dataset.reason;
     setReasons(form.reasons.includes(r) ? form.reasons.filter(x => x !== r) : form.reasons.concat([r]));
+  };
+  // MSS si setup: o singura alegere; al doilea click pe aceeasi o sterge
+  document.getElementById('mMss').onclick = e => {
+    const b = e.target.closest('button');
+    if (b) setMss(form.mss === b.dataset.mss ? '' : b.dataset.mss);
+  };
+  document.getElementById('mSetup').onclick = e => {
+    const b = e.target.closest('button');
+    if (b) setSetup(form.setup === b.dataset.setup ? '' : b.dataset.setup);
   };
   document.getElementById('mEntryTime').oninput = updateDuration;
   document.getElementById('mExitTime').oninput = updateDuration;

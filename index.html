@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=104f47b07f">
+<link rel="stylesheet" href="styles.css?v=d34e846790">
 </head>
 <body>
 
@@ -659,7 +659,27 @@
       </div>
 
       <div class="fs">
-        <div class="fs-title"><span class="step">5</span> Result</div>
+        <div class="fs-title"><span class="step">5</span> MSS</div>
+        <div class="chips" id="mMss">
+          <button type="button" data-mss="Normal">Normal</button>
+          <button type="button" data-mss="Agresiv">Agresiv</button>
+        </div>
+        <p class="hint">Pick one. Click it again to clear.</p>
+      </div>
+
+      <div class="fs">
+        <div class="fs-title"><span class="step">6</span> Setup</div>
+        <div class="chips" id="mSetup">
+          <button type="button" data-setup="OG">OG</button>
+          <button type="button" data-setup="2G">2G</button>
+          <button type="button" data-setup="3G">3G</button>
+          <button type="button" data-setup="MG">MG</button>
+        </div>
+        <p class="hint">Pick one. Click it again to clear.</p>
+      </div>
+
+      <div class="fs">
+        <div class="fs-title"><span class="step">7</span> Result</div>
         <div class="choice" id="mOutcome">
           <button type="button" data-outcome="TP" class="tp">TP</button>
           <button type="button" data-outcome="SL" class="sl">SL</button>
@@ -669,7 +689,7 @@
 
       <!-- pasul cu banii apare doar la trade-urile de pe un cont de prop firm -->
       <div class="fs" id="fsMoney">
-        <div class="fs-title"><span class="step">6</span> Money won or lost on this position</div>
+        <div class="fs-title"><span class="step">8</span> Money won or lost on this position</div>
         <div class="money-row">
           <label class="field">Amount *
             <div class="money-field">
@@ -683,12 +703,12 @@
       </div>
 
       <div class="fs">
-        <div class="fs-title"><span class="step">7</span> Extra details</div>
+        <div class="fs-title"><span class="step">9</span> Extra details</div>
         <textarea id="mNotes" rows="3" placeholder="Anything you want to remember: how you managed it, what you'd do differently."></textarea>
       </div>
 
       <div class="fs">
-        <div class="fs-title"><span class="step">8</span> Chart image</div>
+        <div class="fs-title"><span class="step">10</span> Chart image</div>
         <div class="img-row">
           <button type="button" class="btn" id="mImagePick">Upload image</button>
           <input type="file" id="mImageFile" accept="image/*" hidden>
@@ -750,7 +770,7 @@
 
 <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="Trade screenshot"></div>
 
-<script src="cloud-config.js?v=104f47b07f"></script>
-<script src="app.js?v=104f47b07f"></script>
+<script src="cloud-config.js?v=d34e846790"></script>
+<script src="app.js?v=d34e846790"></script>
 </body>
 </html>

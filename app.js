@@ -2497,7 +2497,19 @@ function submitForm(ev) {
 
 /* ---------------------------------------------------------------- rutare */
 
-const ROUTES = ['dashboard', 'trades', 'strategy', 'months', 'calendar', 'accounts'];
+const ROUTES = ['dashboard', 'trades', 'strategy', 'months', 'calendar', 'news', 'accounts'];
+
+/* Calendarul economic de la investing.com: 3 stele (importance=3),
+   SUA (5), Germania (17), Marea Britanie (4), saptamana curenta. */
+const ECAL_URL = 'https://sslecal2.investing.com?' + [
+  'columns=exc_flags,exc_currency,exc_importance,exc_actual,exc_forecast,exc_previous',
+  'importance=3',
+  'features=datepicker,timezone',
+  'countries=5,17,4',
+  'calType=day',
+  'timeZone=16',
+  'lang=1'
+].join('&');
 
 /* Hash-ul poate fi "#accounts" (lista) sau "#accounts/<id>" (un cont deschis). */
 function currentRoute() {
@@ -2518,6 +2530,10 @@ function applyRoute() {
   // graficul are nevoie de latimea reala, pe care o stie doar cand e vizibil
   if (r === 'dashboard') renderDaily();
   if (r === 'calendar') renderCalendar();
+  if (r === 'news') {
+    const f = document.getElementById('ecalFrame');
+    if (!f.getAttribute('src')) f.setAttribute('src', ECAL_URL);
+  }
   if (r === 'accounts') {
     const id = currentAccountId();
     openAcctId = id && accountById(id) ? id : null;

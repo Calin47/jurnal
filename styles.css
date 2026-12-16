@@ -1368,3 +1368,20 @@ td .muted { font-size: 12px; color: var(--text-3); }
 }
 
 .backup-text .caption { margin: 0; align-self: center; }
+
+/* ---- Economic calendar: widgetul investing.com e alb, il punem intr-o rama rotunjita */
+.ecal-frame {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--hairline);
+}
+.ecal-frame iframe {
+  display: block;
+  width: 100%;
+  height: 900px;
+  border: 0;
+}
+@media (max-width: 640px) {
+  .ecal-frame iframe { height: 720px; }
+}

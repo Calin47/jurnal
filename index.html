@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=f78d408086">
+<link rel="stylesheet" href="styles.css?v=cb22c3bec0">
 </head>
 <body>
 
@@ -64,6 +64,7 @@
       <a href="#strategy" data-route="strategy">Strategy</a>
       <a href="#months" data-route="months">Monthly</a>
       <a href="#calendar" data-route="calendar">Calendar</a>
+      <a href="#news" data-route="news">Economic calendar</a>
       <a href="#accounts" data-route="accounts">Accounts</a>
     </div>
     <span class="sync-chip" id="syncChip" hidden></span>
@@ -514,6 +515,25 @@
   <!-- ============================ ACCOUNTS ============================ -->
   <!-- Banii se tin doar aici: un trade de pe un cont de prop firm are suma,
        unul din jurnalul personal nu are deloc. -->
+  <!-- ======================= ECONOMIC CALENDAR ======================== -->
+  <!-- Widgetul oficial investing.com: doar stirile de 3 stele din UK, Germania si SUA.
+       Se incarca abia cand deschizi fila, ca sa nu tina pe loc restul aplicatiei. -->
+  <div class="view" id="view-news" hidden>
+    <div class="section-head"><h2>Economic calendar</h2></div>
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h3>High-impact news today</h3>
+          <p class="caption">Three-star events only, from the UK, Germany and the USA. Data from Investing.com.</p>
+        </div>
+      </div>
+      <div class="ecal-frame">
+        <iframe id="ecalFrame" title="Economic calendar from Investing.com" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+      <p class="hint">Pick another day from the dates at the top of the calendar. If the times look off, change the time zone there.</p>
+    </section>
+  </div><!-- /view-news -->
+
   <div class="view" id="view-accounts" hidden>
 
     <!-- lista de conturi -->
@@ -826,7 +846,7 @@
 
 <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="Trade screenshot"></div>
 
-<script src="cloud-config.js?v=f78d408086"></script>
-<script src="app.js?v=f78d408086"></script>
+<script src="cloud-config.js?v=cb22c3bec0"></script>
+<script src="app.js?v=cb22c3bec0"></script>
 </body>
 </html>

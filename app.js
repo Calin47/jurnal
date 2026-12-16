@@ -34,7 +34,7 @@ const DEFAULT_PAIRS = ['DE30/EUR', 'GBP/USD', 'EUR/USD', 'UK100', 'NQ', 'US30'];
 let trades = [];
 let accounts = [];
 let settings = { theme: 'dark', currency: 'USD', scope: 'month', pairScope: 'all',
-  reasonScope: 'all' };
+  reasonScope: 'all', setupScope: 'all', mssScope: 'all' };
 let editingId = null;
 let editingAcctId = null;
 /* contul deschis in fila Accounts; null = lista de conturi */
@@ -1771,6 +1771,15 @@ function reasonRows(scope) {
   return rows;
 }
 
+/* Setup si MSS: o singura valoare pe trade, deci fiecare trade intra intr-un singur rand. */
+function singleRows(scope, field, values, noneLabel) {
+  const list = scopedTrades(scope);
+  const rows = values.map(v => Object.assign({ key: v }, tally(list.filter(t => t[field] === v))));
+  const none = list.filter(t => !values.includes(t[field]));
+  if (none.length) rows.push(Object.assign({ key: noneLabel, muted: true }, tally(none)));
+  return rows;
+}
+
 function breakdownHtml(rows, unit) {
   return rows.map(r => {
     const wr = winRate(r);
@@ -1823,11 +1832,16 @@ function renderBreakdowns() {
   document.getElementById('pairEmpty').hidden = pairs.length > 0;
   document.getElementById('reasonRows').innerHTML =
     breakdownHtml(reasonRows(settings.reasonScope), 'trade');
+  document.getElementById('setupRows').innerHTML =
+    breakdownHtml(singleRows(settings.setupScope, 'setup', SETUPS, 'No setup logged'), 'trade');
+  document.getElementById('mssRows').innerHTML =
+    breakdownHtml(singleRows(settings.mssScope, 'mss', MSS_TYPES, 'No MSS logged'), 'trade');
 
   document.querySelectorAll('#pairScope button').forEach(b =>
     b.classList.toggle('on', b.dataset.scope === settings.pairScope));
-  document.querySelectorAll('#reasonScope button').forEach(b =>
-    b.classList.toggle('on', b.dataset.scope === settings.reasonScope));
+  ['reasonScope', 'setupScope', 'mssScope'].forEach(id =>
+    document.querySelectorAll('#' + id + ' button').forEach(b =>
+      b.classList.toggle('on', b.dataset.scope === settings[id])));
 }
 
 /* ------------------------------------------------- rezultatele pe luni
@@ -2555,7 +2569,8 @@ function bind() {
   document.getElementById('mPnl').oninput = updatePnlPreview;
 
   // comutatoarele de perioada din sectiunile de defalcare
-  [['pairScope', renderBreakdowns], ['reasonScope', renderBreakdowns]].forEach(([id, draw]) => {
+  [['pairScope', renderBreakdowns], ['reasonScope', renderBreakdowns],
+    ['setupScope', renderBreakdowns], ['mssScope', renderBreakdowns]].forEach(([id, draw]) => {
     document.getElementById(id).onclick = e => {
       const b = e.target.closest('button');
       if (!b) return;

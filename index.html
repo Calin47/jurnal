@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=d34e846790">
+<link rel="stylesheet" href="styles.css?v=f78d408086">
 </head>
 <body>
 
@@ -294,7 +294,7 @@
 <section class="card">
       <div class="card-head">
         <div>
-          <h3>By setup</h3>
+          <h3>By liquidity</h3>
           <p class="caption">What made me enter. A trade with several reasons counts under each one.</p>
         </div>
         <div class="seg" id="reasonScope">
@@ -316,6 +316,62 @@
             </tr>
           </thead>
           <tbody id="reasonRows"></tbody>
+        </table>
+      </div>
+    </section>
+<section class="card">
+      <div class="card-head">
+        <div>
+          <h3>By setup</h3>
+          <p class="caption">The setup picked on each trade: OG, 2G, 3G or MG.</p>
+        </div>
+        <div class="seg" id="setupScope">
+          <button data-scope="all" class="on">All time</button>
+          <button data-scope="month">This month</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="bd">
+          <thead>
+            <tr>
+              <th class="l">Setup</th>
+              <th class="l">Split</th>
+              <th>TP</th>
+              <th>SL</th>
+              <th>BE</th>
+              <th>Win</th>
+              <th>Net</th>
+            </tr>
+          </thead>
+          <tbody id="setupRows"></tbody>
+        </table>
+      </div>
+    </section>
+<section class="card">
+      <div class="card-head">
+        <div>
+          <h3>By MSS</h3>
+          <p class="caption">The MSS picked on each trade: normal or aggressive.</p>
+        </div>
+        <div class="seg" id="mssScope">
+          <button data-scope="all" class="on">All time</button>
+          <button data-scope="month">This month</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="bd">
+          <thead>
+            <tr>
+              <th class="l">MSS</th>
+              <th class="l">Split</th>
+              <th>TP</th>
+              <th>SL</th>
+              <th>BE</th>
+              <th>Win</th>
+              <th>Net</th>
+            </tr>
+          </thead>
+          <tbody id="mssRows"></tbody>
         </table>
       </div>
     </section>
@@ -770,7 +826,7 @@
 
 <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="Trade screenshot"></div>
 
-<script src="cloud-config.js?v=d34e846790"></script>
-<script src="app.js?v=d34e846790"></script>
+<script src="cloud-config.js?v=f78d408086"></script>
+<script src="app.js?v=f78d408086"></script>
 </body>
 </html>

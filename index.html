@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=cb22c3bec0">
+<link rel="stylesheet" href="styles.css?v=a434da011f">
 </head>
 <body>
 
@@ -545,12 +545,24 @@
       <section class="card">
         <div class="card-head">
           <div>
-            <h3>Your prop-firm accounts</h3>
+            <h3>Active accounts <span class="tag" id="acctActiveCount">0</span></h3>
             <p class="caption">Open one to log the trades you took on it, with the money won or lost.</p>
           </div>
         </div>
         <div class="acct-grid" id="acctGrid"></div>
         <p class="empty" id="acctEmpty"><b>No accounts yet</b>Add your first prop-firm account and log its trades with the amounts.</p>
+        <p class="empty" id="acctNoActive" hidden><b>No active accounts</b>Add a new one, or open an expired account and move it back.</p>
+      </section>
+
+      <section class="card" id="acctExpiredCard">
+        <div class="card-head">
+          <div>
+            <h3>Expired accounts <span class="tag" id="acctExpiredCount">0</span></h3>
+            <p class="caption">Accounts you no longer trade. Their trades and amounts stay in your statistics.</p>
+          </div>
+        </div>
+        <div class="acct-grid" id="acctGridExpired"></div>
+        <p class="empty" id="acctNoExpired"><b>No expired accounts</b>Open an account and choose &ldquo;Move to expired&rdquo; when you are done with it.</p>
       </section>
 
       <section class="card" id="backupCard">
@@ -614,6 +626,7 @@
         <h2 id="acctTitle">—</h2>
         <div class="acct-actions">
           <button class="btn ghost icon" id="acctBack">‹ All accounts</button>
+          <button class="btn ghost icon" id="acctStatusBtn">Move to expired</button>
           <button class="btn ghost icon" id="acctEdit">Edit account</button>
           <button class="btn primary" id="acctAddTrade">+ Add trade</button>
         </div>
@@ -846,7 +859,7 @@
 
 <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="Trade screenshot"></div>
 
-<script src="cloud-config.js?v=cb22c3bec0"></script>
-<script src="app.js?v=cb22c3bec0"></script>
+<script src="cloud-config.js?v=a434da011f"></script>
+<script src="app.js?v=a434da011f"></script>
 </body>
 </html>

@@ -86,7 +86,37 @@ function load() {
       t.pnl = null;
     }
   });
+
+  expireKnownAccounts();
 }
+
+/* Cele doua conturi cerute la 17 dec 2026 ca expirate. Datele stau doar in browserul
+   lui, deci mutarea se face aici, la deschidere. Codul ajunge intr-un repo public,
+   asa ca tin amprenta "nume|sold", nu numele si soldul. Se aplica doar conturilor
+   fara status: daca muta el contul inapoi la active, ramane acolo. */
+const EXPIRED_KEYS = ['cc6bfdac', 'e9635691'];
+
+function shortHash(text) {
+  let h = 0x811c9dc5;
+  for (const ch of text) h = Math.imul(h ^ ch.charCodeAt(0), 0x01000193) >>> 0;
+  return h.toString(16);
+}
+
+function expireKnownAccounts() {
+  let changed = false;
+  accounts.forEach(a => {
+    if (a.status) return;
+    const name = String(a.name || '').trim().toLowerCase();
+    const bal = accountBalance(a);
+    if ([Math.floor(bal), Math.round(bal)].some(b => EXPIRED_KEYS.includes(shortHash(name + '|' + b)))) {
+      a.status = 'expired';
+      changed = true;
+    }
+  });
+  if (changed) saveAccounts();
+}
+
+const isExpired = a => a.status === 'expired';
 
 const accountById = id => accounts.find(a => a.id === id) || null;
 const accountName = id => { const a = accountById(id); return a ? a.name : null; };
@@ -1939,10 +1969,20 @@ function renderAccounts() {
 function renderAccountList() {
   updateBackupInfo();
 
-  const grid = document.getElementById('acctGrid');
-  document.getElementById('acctEmpty').hidden = accounts.length > 0;
+  const active = accounts.filter(a => !isExpired(a));
+  const expired = accounts.filter(isExpired);
 
-  grid.innerHTML = accounts.map(a => {
+  document.getElementById('acctEmpty').hidden = accounts.length > 0;
+  document.getElementById('acctNoActive').hidden = !accounts.length || active.length > 0;
+  document.getElementById('acctNoExpired').hidden = expired.length > 0;
+  document.getElementById('acctActiveCount').textContent = active.length;
+  document.getElementById('acctExpiredCount').textContent = expired.length;
+  document.getElementById('acctGrid').innerHTML = accountCards(active);
+  document.getElementById('acctGridExpired').innerHTML = accountCards(expired);
+}
+
+function accountCards(list) {
+  return list.map(a => {
     const t = tally(acctTrades(a.id));
     const wr = winRate(t);
     const pct = a.size ? (t.pnl / a.size) * 100 : null;
@@ -1978,7 +2018,10 @@ function renderAccountDetail(a) {
   const pct = a.size ? (t.pnl / a.size) * 100 : null;
 
   document.getElementById('acctTitle').innerHTML =
-    `${escapeHtml(a.name)} <span class="tag acct">${sizeLabel(a.size)}</span>`;
+    `${escapeHtml(a.name)} <span class="tag acct">${sizeLabel(a.size)}</span>` +
+    (isExpired(a) ? ' <span class="tag">Expired</span>' : '');
+  document.getElementById('acctStatusBtn').textContent =
+    isExpired(a) ? 'Move to active' : 'Move to expired';
 
   // soldul: marimea contului plus tot ce a intrat sau a iesit
   const bal = accountBalance(a);
@@ -2079,10 +2122,19 @@ function submitAcctForm(ev) {
     accounts = accounts.map(a =>
       a.id === editingAcctId ? Object.assign({}, a, { name, size: acctForm.size }) : a);
   } else {
-    accounts = accounts.concat([{ id: uid(), name, size: acctForm.size, created: today() }]);
+    accounts = accounts.concat([{ id: uid(), name, size: acctForm.size, created: today(), status: 'active' }]);
   }
   saveAccounts();
   closeAcctModal();
+  render();
+}
+
+/* Muta contul deschis intre Active si Expired. Tradeurile si sumele raman. */
+function toggleAccountStatus() {
+  const a = accountById(openAcctId);
+  if (!a) return;
+  a.status = isExpired(a) ? 'active' : 'expired';
+  saveAccounts();
   render();
 }
 
@@ -2617,10 +2669,13 @@ function bind() {
     const b = e.target.closest('button');
     if (b) setAcctSize(Number(b.dataset.size));
   };
-  document.getElementById('acctGrid').onclick = e => {
-    const c = e.target.closest('.acct-card');
-    if (c) location.hash = '#accounts/' + c.dataset.acct;
-  };
+  ['acctGrid', 'acctGridExpired'].forEach(id => {
+    document.getElementById(id).onclick = e => {
+      const c = e.target.closest('.acct-card');
+      if (c) location.hash = '#accounts/' + c.dataset.acct;
+    };
+  });
+  document.getElementById('acctStatusBtn').onclick = toggleAccountStatus;
   document.getElementById('acctBack').onclick = () => { location.hash = '#accounts'; };
 
   document.getElementById('exportBtn').onclick = () => {

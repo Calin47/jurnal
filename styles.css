@@ -911,6 +911,11 @@ label.field > input[type="number"], label.field > input[type="time"], label.fiel
   box-shadow: 0 14px 34px -12px var(--accent-glow);
 }
 
+/* conturile expirate stau mai in umbra decat cele active */
+#acctGridExpired .acct-card { opacity: .65; }
+#acctGridExpired .acct-card:hover,
+#acctGridExpired .acct-card:focus-visible { opacity: 1; }
+
 .acct-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .acct-name { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
 

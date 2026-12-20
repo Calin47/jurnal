@@ -1811,15 +1811,15 @@ function singleRows(scope, field, values, noneLabel) {
   return rows;
 }
 
-/* Zilele saptamanii: luni-vineri mereu, sambata si duminica doar daca au tradeuri. */
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const weekdayOf = t => WEEKDAYS[(new Date(t.date + 'T12:00:00').getDay() + 6) % 7];
+/* Zilele saptamanii: doar luni-vineri. Sambata si duminica nu apar deloc,
+   nici cand au tradeuri (cerut explicit). */
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+const ALL_DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const weekdayOf = t => ALL_DAYS[new Date(t.date + 'T12:00:00').getDay()];
 
 function dayRows(scope) {
   const list = scopedTrades(scope);
-  return WEEKDAYS
-    .map((day, i) => Object.assign({ key: day, weekend: i > 4 }, tally(list.filter(t => weekdayOf(t) === day))))
-    .filter(r => !r.weekend || r.count);
+  return WEEKDAYS.map(day => Object.assign({ key: day }, tally(list.filter(t => weekdayOf(t) === day))));
 }
 
 function breakdownHtml(rows, unit) {

@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=a434da011f">
+<link rel="stylesheet" href="styles.css?v=79a7868787">
 </head>
 <body>
 
@@ -373,6 +373,62 @@
             </tr>
           </thead>
           <tbody id="mssRows"></tbody>
+        </table>
+      </div>
+    </section>
+<section class="card">
+      <div class="card-head">
+        <div>
+          <h3>By direction</h3>
+          <p class="caption">Long trades against short trades.</p>
+        </div>
+        <div class="seg" id="sideScope">
+          <button data-scope="all" class="on">All time</button>
+          <button data-scope="month">This month</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="bd">
+          <thead>
+            <tr>
+              <th class="l">Direction</th>
+              <th class="l">Split</th>
+              <th>TP</th>
+              <th>SL</th>
+              <th>BE</th>
+              <th>Win</th>
+              <th>Net</th>
+            </tr>
+          </thead>
+          <tbody id="sideRows"></tbody>
+        </table>
+      </div>
+    </section>
+<section class="card">
+      <div class="card-head">
+        <div>
+          <h3>By weekday</h3>
+          <p class="caption">The day of the week each trade was taken on.</p>
+        </div>
+        <div class="seg" id="dayScope">
+          <button data-scope="all" class="on">All time</button>
+          <button data-scope="month">This month</button>
+        </div>
+      </div>
+      <div class="table-scroll">
+        <table class="bd">
+          <thead>
+            <tr>
+              <th class="l">Day</th>
+              <th class="l">Split</th>
+              <th>TP</th>
+              <th>SL</th>
+              <th>BE</th>
+              <th>Win</th>
+              <th>Net</th>
+            </tr>
+          </thead>
+          <tbody id="dayRows"></tbody>
         </table>
       </div>
     </section>
@@ -859,7 +915,7 @@
 
 <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="Trade screenshot"></div>
 
-<script src="cloud-config.js?v=a434da011f"></script>
-<script src="app.js?v=a434da011f"></script>
+<script src="cloud-config.js?v=79a7868787"></script>
+<script src="app.js?v=79a7868787"></script>
 </body>
 </html>

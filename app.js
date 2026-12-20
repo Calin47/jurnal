@@ -34,7 +34,8 @@ const DEFAULT_PAIRS = ['DE30/EUR', 'GBP/USD', 'EUR/USD', 'UK100', 'NQ', 'US30'];
 let trades = [];
 let accounts = [];
 let settings = { theme: 'dark', currency: 'USD', scope: 'month', pairScope: 'all',
-  reasonScope: 'all', setupScope: 'all', mssScope: 'all' };
+  reasonScope: 'all', setupScope: 'all', mssScope: 'all',
+  sideScope: 'all', dayScope: 'all' };
 let editingId = null;
 let editingAcctId = null;
 /* contul deschis in fila Accounts; null = lista de conturi */
@@ -1810,6 +1811,17 @@ function singleRows(scope, field, values, noneLabel) {
   return rows;
 }
 
+/* Zilele saptamanii: luni-vineri mereu, sambata si duminica doar daca au tradeuri. */
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const weekdayOf = t => WEEKDAYS[(new Date(t.date + 'T12:00:00').getDay() + 6) % 7];
+
+function dayRows(scope) {
+  const list = scopedTrades(scope);
+  return WEEKDAYS
+    .map((day, i) => Object.assign({ key: day, weekend: i > 4 }, tally(list.filter(t => weekdayOf(t) === day))))
+    .filter(r => !r.weekend || r.count);
+}
+
 function breakdownHtml(rows, unit) {
   return rows.map(r => {
     const wr = winRate(r);
@@ -1866,10 +1878,13 @@ function renderBreakdowns() {
     breakdownHtml(singleRows(settings.setupScope, 'setup', SETUPS, 'No setup logged'), 'trade');
   document.getElementById('mssRows').innerHTML =
     breakdownHtml(singleRows(settings.mssScope, 'mss', MSS_TYPES, 'No MSS logged'), 'trade');
+  document.getElementById('sideRows').innerHTML =
+    breakdownHtml(singleRows(settings.sideScope, 'side', ['Long', 'Short'], 'No direction'), 'trade');
+  document.getElementById('dayRows').innerHTML = breakdownHtml(dayRows(settings.dayScope), 'trade');
 
   document.querySelectorAll('#pairScope button').forEach(b =>
     b.classList.toggle('on', b.dataset.scope === settings.pairScope));
-  ['reasonScope', 'setupScope', 'mssScope'].forEach(id =>
+  ['reasonScope', 'setupScope', 'mssScope', 'sideScope', 'dayScope'].forEach(id =>
     document.querySelectorAll('#' + id + ' button').forEach(b =>
       b.classList.toggle('on', b.dataset.scope === settings[id])));
 }
@@ -2638,7 +2653,8 @@ function bind() {
 
   // comutatoarele de perioada din sectiunile de defalcare
   [['pairScope', renderBreakdowns], ['reasonScope', renderBreakdowns],
-    ['setupScope', renderBreakdowns], ['mssScope', renderBreakdowns]].forEach(([id, draw]) => {
+    ['setupScope', renderBreakdowns], ['mssScope', renderBreakdowns],
+    ['sideScope', renderBreakdowns], ['dayScope', renderBreakdowns]].forEach(([id, draw]) => {
     document.getElementById(id).onclick = e => {
       const b = e.target.closest('button');
       if (!b) return;
